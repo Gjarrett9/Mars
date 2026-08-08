@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Touch the Stars, Live on Mars</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Space+Mono:wght@400;700&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void:#04050a;
+    --void-2:#0a0d1a;
+    --starlight:#eef1f6;
+    --dust:#b9c2d4;
+    --mars:#c1440e;
+    --mars-bright:#e4622a;
+    --nebula:#3a2a6b;
+    --gold:#d8a95c;
+    --line: rgba(238,241,246,0.14);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--void);
+    color:var(--starlight);
+    font-family:'Manrope',sans-serif;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  #stars{
+    position:fixed; inset:0; z-index:0; display:block;
+  }
+  .content{ position:relative; z-index:1; }
+
+  ::selection{ background:var(--mars); color:var(--void); }
+
+  a{ color:inherit; }
+
+  /* NAV */
+  nav{
+    position:fixed; top:0; left:0; right:0; z-index:10;
+    display:flex; justify-content:space-between; align-items:center;
+    padding:28px 6vw;
+    font-family:'Space Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--dust);
+    mix-blend-mode:difference;
+  }
+  nav .mark{ color:var(--starlight); font-weight:700; }
+  nav .links{ display:flex; gap:28px; }
+  nav .links a{ text-decoration:none; opacity:0.8; transition:opacity .3s; }
+  nav .links a:hover{ opacity:1; color:var(--mars-bright); }
+
+  /* HERO */
+  .hero{
+    min-height:100vh;
+    display:flex; flex-direction:column; justify-content:center;
+    padding:0 6vw;
+    position:relative;
+  }
+  .eyebrow{
+    font-family:'Space Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.35em;
+    text-transform:uppercase;
+    color:var(--mars-bright);
+    margin-bottom:28px;
+    opacity:0;
+    animation:fadeUp 1s ease forwards 0.2s;
+  }
+  h1.title{
+    font-family:'Cormorant Garamond',serif;
+    font-weight:500;
+    font-size:clamp(3.2rem, 9vw, 8.5rem);
+    line-height:0.98;
+    letter-spacing:-0.01em;
+    max-width:1100px;
+    opacity:0;
+    animation:fadeUp 1.1s ease forwards 0.4s;
+  }
+  h1.title em{
+    font-style:italic;
+    color:var(--mars-bright);
+    font-weight:400;
+  }
+  .hero-sub{
+    margin-top:34px;
+    max-width:520px;
+    font-size:1.05rem;
+    line-height:1.7;
+    color:var(--dust);
+    font-weight:300;
+    opacity:0;
+    animation:fadeUp 1.1s ease forwards 0.7s;
+  }
+  .hero-cta{
+    margin-top:46px;
+    display:flex;
+    gap:18px;
+    align-items:center;
+    opacity:0;
+    animation:fadeUp 1.1s ease forwards 0.9s;
+  }
+  .btn{
+    font-family:'Space Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    padding:16px 30px;
+    border-radius:999px;
+    text-decoration:none;
+    display:inline-block;
+    transition:transform .35s cubic-bezier(.2,.8,.2,1), background .3s, color .3s;
+  }
+  .btn-primary{
+    background:var(--mars);
+    color:var(--void);
+    font-weight:700;
+  }
+  .btn-primary:hover{ transform:translateY(-3px); background:var(--mars-bright); }
+  .btn-ghost{
+    border:1px solid var(--line);
+    color:var(--starlight);
+  }
+  .btn-ghost:hover{ border-color:var(--mars-bright); color:var(--mars-bright); transform:translateY(-3px); }
+
+  @keyframes fadeUp{
+    from{ opacity:0; transform:translateY(24px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+
+  .scroll-cue{
+    position:absolute;
+    bottom:40px; left:6vw;
+    font-family:'Space Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.2em;
+    color:var(--dust);
+    display:flex; align-items:center; gap:12px;
+    text-transform:uppercase;
+  }
+  .scroll-cue .line{
+    width:1px; height:40px; background:linear-gradient(var(--dust), transparent);
+    animation:pulseLine 2.4s ease-in-out infinite;
+  }
+  @keyframes pulseLine{ 0%,100%{opacity:.3;} 50%{opacity:1;} }
+
+  /* MISSION LOG / STATS */
+  .log{
+    padding:140px 6vw;
+    border-top:1px solid var(--line);
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:40px;
+  }
+  .log .item{
+    border-left:1px solid var(--line);
+    padding-left:22px;
+  }
+  .log .num{
+    font-family:'Space Mono',monospace;
+    font-size:2.6rem;
+    color:var(--mars-bright);
+    font-weight:700;
+  }
+  .log .label{
+    margin-top:10px;
+    font-size:13px;
+    color:var(--dust);
+    line-height:1.5;
+    font-weight:300;
+  }
+
+  /* SECTION: THE JOURNEY */
+  .journey{
+    padding:180px 6vw;
+    position:relative;
+  }
+  .section-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    margin-bottom:90px;
+    border-bottom:1px solid var(--line);
+    padding-bottom:34px;
+    flex-wrap:wrap;
+    gap:24px;
+  }
+  .section-head h2{
+    font-family:'Cormorant Garamond',serif;
+    font-weight:500;
+    font-style:italic;
+    font-size:clamp(2.2rem, 5vw, 4rem);
+  }
+  .section-head .tag{
+    font-family:'Space Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.2em;
+    text-transform:uppercase;
+    color:var(--mars-bright);
+  }
+
+  .waypoints{
+    display:flex;
+    flex-direction:column;
+  }
+  .waypoint{
+    display:grid;
+    grid-template-columns:120px 1fr 1fr;
+    gap:40px;
+    padding:44px 0;
+    border-bottom:1px solid var(--line);
+    align-items:start;
+  }
+  .waypoint .alt{
+    font-family:'Space Mono',monospace;
+    font-size:13px;
+    color:var(--dust);
+    padding-top:6px;
+  }
+  .waypoint h3{
+    font-family:'Cormorant Garamond',serif;
+    font-weight:500;
+    font-size:1.9rem;
+  }
+  .waypoint p{
+    color:var(--dust);
+    font-weight:300;
+    line-height:1.7;
+    font-size:0.98rem;
+  }
+
+  /* MARS RISING VISUAL */
+  .mars-visual{
+    position:relative;
+    height:80vh;
+    margin:0 6vw 180px;
+    border-radius:24px;
+    overflow:hidden;
+    background:radial-gradient(circle at 50% 120%, #3a1608 0%, #150a12 45%, var(--void) 75%);
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+  }
+  .mars-orb{
+    width:min(60vw, 620px);
+    height:min(60vw, 620px);
+    border-radius:50%;
+    transform:translateY(38%);
+    background:
+      radial-gradient(circle at 35% 30%, #e4622a 0%, #c1440e 35%, #7c2c0c 70%, #3d1506 100%);
+    box-shadow: 0 0 140px rgba(196,80,20,0.35), inset -60px -40px 100px rgba(0,0,0,0.55);
+    position:relative;
+  }
+  .mars-orb::before{
+    content:'';
+    position:absolute; inset:0; border-radius:50%;
+    background:
+      radial-gradient(ellipse 30% 14% at 60% 40%, rgba(0,0,0,0.28), transparent),
+      radial-gradient(ellipse 20% 10% at 30% 60%, rgba(0,0,0,0.22), transparent),
+      radial-gradient(ellipse 40% 16% at 70% 75%, rgba(0,0,0,0.2), transparent);
+  }
+  .mars-caption{
+    position:absolute; top:44px; left:44px;
+    font-family:'Space Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.15em;
+    text-transform:uppercase;
+    color:var(--dust);
+  }
+  .mars-caption span{ color:var(--mars-bright); }
+
+  /* MANIFESTO */
+  .manifesto{
+    padding:100px 6vw 200px;
+    max-width:900px;
+  }
+  .manifesto p{
+    font-family:'Cormorant Garamond',serif;
+    font-size:clamp(1.6rem, 3vw, 2.6rem);
+    line-height:1.5;
+    font-weight:400;
+    color:var(--starlight);
+  }
+  .manifesto p em{
+    font-style:italic;
+    color:var(--mars-bright);
+  }
+
+  /* FOOTER / CTA */
+  footer{
+    padding:120px 6vw 60px;
+    border-top:1px solid var(--line);
+  }
+  footer .cta-line{
+    font-family:'Cormorant Garamond',serif;
+    font-style:italic;
+    font-size:clamp(2rem,6vw,4.5rem);
+    max-width:900px;
+    margin-bottom:60px;
+  }
+  footer .bottom{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-family:'Space Mono',monospace;
+    font-size:12px;
+    color:var(--dust);
+    letter-spacing:0.08em;
+    flex-wrap:wrap;
+    gap:16px;
+    padding-top:40px;
+    border-top:1px solid var(--line);
+  }
+
+  .reveal{
+    opacity:0;
+    transform:translateY(30px);
+    transition:opacity .9s ease, transform .9s cubic-bezier(.2,.8,.2,1);
+  }
+  .reveal.in{
+    opacity:1;
+    transform:translateY(0);
+  }
+
+  @media (max-width:800px){
+    .log{ grid-template-columns:repeat(2,1fr); }
+    .waypoint{ grid-template-columns:1fr; gap:12px; }
+    nav .links{ display:none; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; }
+  }
+
+  :focus-visible{
+    outline:2px solid var(--mars-bright);
+    outline-offset:3px;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+
+<div class="content">
+
+  <nav>
+    <div class="mark">MARS&nbsp;COLONY&nbsp;/ 01</div>
+    <div class="links">
+      <a href="#journey">Journey</a>
+      <a href="#mars">Destination</a>
+      <a href="#manifesto">Manifesto</a>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="eyebrow">Departure Window · Every Clear Night</div>
+    <h1 class="title">Touch the stars.<br>Then go <em>live</em> among them.</h1>
+    <p class="hero-sub">A quiet promise, kept in starlight: that the same sky you reach for tonight is a place, not just a view — and that one day soon, it will hold a door with your name on it.</p>
+    <div class="hero-cta">
+      <a href="#journey" class="btn btn-primary">Begin the Ascent</a>
+      <a href="#mars" class="btn btn-ghost">See Mars Rise</a>
+    </div>
+    <div class="scroll-cue"><div class="line"></div>Scroll</div>
+  </section>
+
+  <section class="log reveal">
+    <div class="item">
+      <div class="num">225M</div>
+      <div class="label">Kilometers from a porch light to red dust, on the shortest days</div>
+    </div>
+    <div class="item">
+      <div class="num">7</div>
+      <div class="label">Months in transit, spent mostly looking backward at a shrinking blue dot</div>
+    </div>
+    <div class="item">
+      <div class="num">-63°</div>
+      <div class="label">Average Martian temperature, in Celsius, and somehow still worth it</div>
+    </div>
+    <div class="item">
+      <div class="num">24h37m</div>
+      <div class="label">Length of a Martian day — just enough extra time to watch one more sunset</div>
+    </div>
+  </section>
+
+  <section class="journey" id="journey">
+    <div class="section-head reveal">
+      <h2>The road has waypoints</h2>
+      <div class="tag">Trajectory Log</div>
+    </div>
+    <div class="waypoints">
+      <div class="waypoint reveal">
+        <div class="alt">ALT · 400km</div>
+        <h3>Low Earth Orbit</h3>
+        <p>The atmosphere thins to a blue seam on the horizon. This is where the sky stops being a ceiling and starts being a neighborhood.</p>
+      </div>
+      <div class="waypoint reveal">
+        <div class="alt">ALT · 384,000km</div>
+        <h3>Lunar Flyby</h3>
+        <p>A waypoint, not a destination — the Moon offers a last close look at home before the long dark stretch begins in earnest.</p>
+      </div>
+      <div class="waypoint reveal">
+        <div class="alt">ALT · 54.6M km</div>
+        <h3>Deep Space Cruise</h3>
+        <p>Months of near-silence, a slow drift past nothing in particular, and a growing red point of light that gets a little bigger every week.</p>
+      </div>
+      <div class="waypoint reveal">
+        <div class="alt">ALT · 0km</div>
+        <h3>Descent to Red Dust</h3>
+        <p>Seven minutes of terror, then a stillness unlike any on Earth — thin air, rust-colored ground, and a sky that turns butterscotch at dusk.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="mars-visual reveal" id="mars">
+    <div class="mars-caption">Approach Vector <span>04.19</span></div>
+    <div class="mars-orb"></div>
+  </div>
+
+  <section class="manifesto reveal" id="manifesto">
+    <p>We were never meant to stay where the light lands. Every fire we've lit, every ship we've built, has been an argument against staying put — <em>a small, stubborn refusal</em> to accept the horizon as a wall instead of a doorway. Mars is not an escape from Earth. It is Earth's oldest habit, carried one planet further.</p>
+  </section>
+
+  <footer>
+    <div class="cta-line reveal">Your seat on the manifest is waiting.</div>
+    <a href="#" class="btn btn-primary reveal" style="margin-bottom:60px;">Reserve Your Passage</a>
+    <div class="bottom">
+      <span>© 2076 · Mars Colony Transit Authority</span>
+      <span>Coordinates: 4.5°N, 137.4°E · Jezero Basin</span>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+  // Starfield canvas
+  const canvas = document.getElementById('stars');
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+  function resize(){
+    canvas.width = window.innerWidth;
+    canvas.height = document.body.scrollHeight;
+    stars = [];
+    const count = Math.floor((canvas.width * canvas.height) / 3800);
+    for(let i=0;i<count;i++){
+      stars.push({
+        x: Math.random()*canvas.width,
+        y: Math.random()*canvas.height,
+        r: Math.random()*1.3 + 0.2,
+        tw: Math.random()*Math.PI*2,
+        speed: Math.random()*0.015 + 0.005
+      });
+    }
+  }
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    for(const s of stars){
+      s.tw += s.speed;
+      const alpha = 0.35 + Math.sin(s.tw)*0.35 + 0.3;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(238,241,246,${Math.min(alpha,1)})`;
+      ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+  draw();
+
+  // Reveal on scroll
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  revealEls.forEach(el => io.observe(el));
+</script>
+
+</body>
+</html>
